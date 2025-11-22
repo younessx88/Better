@@ -33,4 +33,9 @@ router.get('/feed', protect, socialController.getActivityFeed);
 // @access  Private
 router.get('/friends/recommendations/:placeId', protect, socialController.getFriendsRecommendations);
 
+// @route   GET /api/v1/social/search
+// @desc    Search for users
+// @access  Private
+router.get('/search', protect, socialController.searchUsers);
+
 module.exports = router;

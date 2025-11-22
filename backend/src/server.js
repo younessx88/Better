@@ -1,6 +1,7 @@
 const app = require('./app');
 const { testConnection, sequelize } = require('./config/database');
 const { connectRedis } = require('./config/redis');
+const backgroundJobsService = require('./services/backgroundJobs.service');
 const logger = require('./config/logger');
 require('dotenv').config();
 
@@ -21,6 +22,9 @@ const startServer = async () => {
 
     // Connect to Redis
     await connectRedis();
+
+    // Initialize background jobs
+    backgroundJobsService.initializeJobs();
 
     // Start Express server
     app.listen(PORT, () => {
@@ -49,6 +53,7 @@ process.on('uncaughtException', (err) => {
 // Graceful shutdown
 process.on('SIGTERM', async () => {
   logger.info('SIGTERM received. Shutting down gracefully...');
+  backgroundJobsService.stopAllJobs();
   await sequelize.close();
   process.exit(0);
 });
